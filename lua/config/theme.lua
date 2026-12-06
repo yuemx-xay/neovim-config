@@ -53,21 +53,11 @@ local function load_theme_plugin(name)
   end
 end
 
----@param name string
-local function has_colorscheme(name)
-  return vim.tbl_contains(vim.fn.getcompletion(name, "color"), name)
-end
-
 ---@param name string?
 function M.apply(name)
   name = name or M.current()
+  -- 主题插件是 lazy 加载的: 先按名字把它拉起来, 再切换
   load_theme_plugin(name)
-
-  if not has_colorscheme(name) and name ~= M.fallback then
-    vim.notify("colorscheme `" .. name .. "` is not installed; fallback to `" .. M.fallback .. "`", vim.log.levels.WARN)
-    name = M.fallback
-    load_theme_plugin(name)
-  end
 
   local ok, err = pcall(vim.cmd.colorscheme, name)
 
@@ -75,6 +65,7 @@ function M.apply(name)
     local message = string.format("colorscheme `%s` failed: %s", name, err)
     if name ~= M.fallback then
       vim.notify(message .. "; fallback to `" .. M.fallback .. "`", vim.log.levels.WARN)
+      load_theme_plugin(M.fallback)
       pcall(vim.cmd.colorscheme, M.fallback)
     else
       vim.notify(message, vim.log.levels.ERROR)

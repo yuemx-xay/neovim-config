@@ -9,24 +9,29 @@
 
 vim.g.mapleader = " "
 
-vim.cmd([[set mouse-=a]])
+vim.o.mouse = ""
 
 -- 搜索忽略大小写
 vim.opt.ignorecase = true
 
 -- 禁止折行
 vim.wo.wrap = false
--- utf8
-vim.g.encoding = "UTF-8"
 vim.o.fileencoding = "utf-8"
 
+-- 切走的 buffer 保持加载, 配合 undofile 保留撤销历史
 vim.o.hidden = true
+
+-- 持久撤销: 关闭文件后仍然可以 u / :UndoTree 回退
+vim.o.undofile = true
+vim.o.undodir = vim.fn.stdpath("state") .. "/undo"
 
 vim.o.relativenumber = true
 vim.o.number = true
 vim.o.signcolumn = "yes"
 vim.o.tabstop = 4
 vim.o.shiftwidth = 4
+-- 默认使用 4 个空格缩进 (Go / Makefile 等按语言规范单独覆盖为制表符)
+vim.o.expandtab = true
 vim.o.autoindent = true
 vim.o.smartcase = true
 vim.o.scrolloff = 10
@@ -38,18 +43,16 @@ vim.o.clipboard = "unnamedplus"
 -- 300ms of no cursor movement to trigger CursorHold
 vim.o.updatetime = 300
 
-vim.wo.colorcolumn = "120"
+vim.o.colorcolumn = "120"
 vim.o.fileformats = "unix,dos"
 
--- 自动补全不自动选中
-vim.g.completeopt = "menu,menuone,noselect,noinsert"
+-- 自动补全不自动选中 (这是选项, 不是全局变量)
+vim.o.completeopt = "menu,menuone,noselect,noinsert"
 -- 样式 使neovim支持 termguicolors
 vim.o.termguicolors = true
-vim.opt.termguicolors = true
 
 -- 使用增强状态栏插件后不再需要 vim 的模式提示
 vim.o.showmode = false
-vim.o.hidden = false
 
 -- 视图只能通过全局状态栏完全折叠
 vim.opt.laststatus = 3
@@ -75,6 +78,8 @@ vim.filetype.add({
   },
 })
 
-vim.o.exrc = true
+-- 默认不执行项目目录下的 .nvim.lua / .exrc (任意代码执行风险).
+-- 需要按项目配置时, 打开文件后手动 :set exrc 或改用 NVIM_EXRC=1.
+vim.o.exrc = os.getenv("NVIM_EXRC") == "1"
 
 vim.o.autoread = true

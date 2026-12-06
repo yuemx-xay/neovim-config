@@ -98,11 +98,7 @@ local M = {
           -- 1: Shows window index
           -- 2: Shows window name + window index
 
-          filetype_names = {
-            Avante = "Avante",
-            AvanteSelectedFiles = "AvanteSelectedFiles",
-            AvanteInput = "AvanteInput",
-          }, -- Shows specific window name for that filetype ( { `filetype` = `window_name`, ... } )
+          filetype_names = {}, -- Shows specific window name for that filetype ( { `filetype` = `window_name`, ... } )
 
           disabled_buftypes = { "quickfix", "prompt", "nofile" }, -- Hide a window if its buffer's type is disabled
         },
@@ -113,7 +109,7 @@ local M = {
     },
     winbar = {},
     inactive_winbar = {},
-    extensions = { "man", "neo-tree", "aerial", "nvim-dap-ui", "avante" },
+    extensions = { "man", "neo-tree", "aerial", "nvim-dap-ui" },
   },
 }
 

@@ -26,7 +26,7 @@ local function map(lhs, method, desc)
 end
 
 function M.setup()
-  require("filetypes.common").indent(2)
+  require("filetypes.common").indent(4)
 
   if not is_cargo_toml() then
     return

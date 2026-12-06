@@ -2,7 +2,7 @@
 
 需要先安装 neovim, 建议安装最新的版本, 具体的安装方法可以参考: [neovim-github](https://github.com/neovim/neovim)
 
-同时, 需要安装一些插件需要的程序, 如语言服务器: gopls, rust-analyzer 等等, 这些有些可以通过 Mason 插件进行安装.
+同时, 需要安装一些插件需要的程序, 本配置面向 C/C++、Rust、Go 开发, 如语言服务器: clangd, gopls, rust-analyzer 等等, 这些有些可以通过 Mason 插件进行安装.
 有些需要自己手动安装.
 
 在安装好 nvim 以及对应的工具之后; 只需要 git clone 当前项目到 ~/.config/nvim 即可
@@ -55,16 +55,29 @@ NVIM_COLOR=catppuccin nvim
 
 进入 nvim 后可以用 `:Theme gruvbox` 快速切换.
 
-## Mason / Ubuntu
+主题插件默认按需加载, 只有当前主题会在启动时被 require.
+
+## 其他行为 / 环境变量
+
+| 变量 | 作用 |
+| --- | --- |
+| `NVIM_COLOR` | 临时指定主题, 例如 `NVIM_COLOR=catppuccin nvim` |
+| `NVIM_MASON_AUTO_INSTALL=1` | 启动时自动检查并安装 Mason 工具 |
+| `NVIM_EXRC=1` | 允许执行项目目录下的 `.nvim.lua` / `.exrc` |
+
+`exrc` 默认关闭: 它会执行当前项目里的任意 Lua 代码, 打开不可信仓库时有风险. 需要按项目配置时,
+可以单次用 `NVIM_EXRC=1 nvim`, 或在 nvim 里 `:set exrc`.
+
+撤销历史是持久化的 (`undofile`), 存在 `stdpath("state")/undo`, 关闭文件后仍可以 `u` 回退.
 
 Mason 工具默认不在启动时自动安装, 避免 Ubuntu 缺少系统依赖或网络不通时反复提示
-`clang-format/debugpy/ruff failed to install`.
+`clang-format failed to install`.
 
 首次安装工具前, Ubuntu 建议先安装基础依赖:
 
 ```bash
 sudo apt update
-sudo apt install -y curl unzip tar gzip python3 python3-venv python3-pip npm build-essential
+sudo apt install -y curl unzip tar gzip python3 python3-venv npm build-essential
 ```
 
 然后在 nvim 里运行:
@@ -83,18 +96,23 @@ NVIM_MASON_AUTO_INSTALL=1 nvim
 
 ```bash
 sudo apt install -y clang-format
-python3 -m pip install --user ruff debugpy
 ```
 
 ## C / C++ / CMake
 
 C/C++ 默认启用 `clangd` + `clang-format` + `codelldb`:
 
-- `clangd` 负责跳转、补全、诊断、clang-tidy 和源文件/头文件切换.
-- `clang-format` 负责格式化, 使用 `<leader>cf`.
+- `clangd` 负责跳转、补全、诊断、clang-tidy 和源文件/头文件切换, 补全时会自动补 `#include`.
+- `clangd` 打开 C/C++ 文件时默认开启 inlay hints (参数名/推导类型), 用 `<leader>ci` 切换.
+- `clang-format` 负责格式化, `<leader>cf` 手动格式化, `*.c/*.cpp/*.h` 等文件保存时自动格式化.
+  项目里存在 `.clang-format` 时优先使用项目配置, 否则使用内置的四空格风格.
+- `clangd_extensions.nvim` 提供 AST (`<leader>cA`)、类型层级 (`<leader>cT`)、内存占用 (`<leader>cM`) 和符号信息 (`<leader>cI`).
 - `codelldb` 负责 DAP 调试, 可用 `<leader>bd` 调试 CMake target, 或 `<F5>` 使用普通 DAP 配置.
 - `cmake-tools.nvim` 负责 configure/build/run/debug/test, 统一使用 `<leader>b` 前缀.
-- CMake generate 默认导出并软链接 `compile_commands.json`, 方便 `clangd` 正确识别 include path 和宏.
+- CMake generate 使用 `Ninja` 生成器, 并导出并软链接 `compile_commands.json`, 方便 `clangd` 正确识别 include path 和宏.
+
+CMake 语法补全和跳转由 `neocmakelsp` 提供, 支持跳转到自定义 `function()` / `macro()` 的定义、
+查找引用、hover, 以及解析 `include()` 进来的 `.cmake` 模块.
 
 常用入口:
 
@@ -124,16 +142,6 @@ Go 默认启用 `gopls` + `go.nvim` + `nvim-dap-go`:
 - `<leader>Gm` 执行 `go mod tidy`.
 - `<leader>Gl` 运行 `golangci-lint`, `<leader>Gg` 执行 `go generate`.
 - `<leader>Gi` 使用当前配置里的 interface 实现选择器.
-
-## python
-
-Python 默认启用 `pyright` + `ruff`:
-
-- `pyright` 负责类型分析、跳转、补全.
-- `ruff` 负责 lint、import organize 和 format.
-- `debugpy` + `nvim-dap-python` 负责调试.
-- `venv-selector.nvim` 用 `<leader>pv` 选择虚拟环境, `<leader>pc` 复用缓存虚拟环境.
-- Python buffer 中 `<leader>pr` 运行当前文件, `<leader>pf` 对当前文件执行 pytest.
 
 ## rust
 

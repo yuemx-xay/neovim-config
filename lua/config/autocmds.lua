@@ -9,9 +9,7 @@ vim.api.nvim_create_augroup("LocalNeoTreeRedraw", {
 
 local auto_cmd = vim.api.nvim_create_autocmd
 local prose_filetypes = {
-  codecompanion = true,
   markdown = true,
-  tex = true,
 }
 local responsive_wrap_width = 100
 
@@ -108,82 +106,6 @@ local function apply_new_c_file_template()
   vim.api.nvim_win_set_cursor(0, { cursor_line, 0 })
 end
 
-local function collect_python_import_positions(bufnr)
-  local line_count = math.min(vim.api.nvim_buf_line_count(bufnr), 120)
-  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, line_count, false)
-  local positions = {}
-  local in_from_import_block = false
-  local skip_words = {
-    ["as"] = true,
-    ["from"] = true,
-    ["import"] = true,
-  }
-
-  local function add_position(line_index, line, start_col, word)
-    if skip_words[word] or #positions >= 24 then
-      return
-    end
-
-    table.insert(positions, {
-      line = line_index - 1,
-      character = start_col - 1,
-    })
-  end
-
-  for line_index, line in ipairs(lines) do
-    local is_import_line = line:match("^%s*import%s+") or line:match("^%s*from%s+[%w_%.]+%s+import%s+")
-
-    if is_import_line then
-      for start_col, word in line:gmatch("()([%a_][%w_]*)") do
-        add_position(line_index, line, start_col, word)
-      end
-
-      in_from_import_block = line:match("%(%s*$") ~= nil
-    elseif in_from_import_block then
-      if line:match("^%s*%)") then
-        in_from_import_block = false
-      else
-        local start_col, word = line:find("([%a_][%w_]*)")
-        if start_col and word then
-          add_position(line_index, line, start_col, line:sub(start_col, word))
-        end
-      end
-    end
-  end
-
-  return positions
-end
-
-local function warmup_pyright(client_id, bufnr)
-  if not vim.api.nvim_buf_is_valid(bufnr) then
-    return
-  end
-
-  local client = vim.lsp.get_client_by_id(client_id)
-  if not client or client.name ~= "pyright" then
-    return
-  end
-
-  local uri = vim.uri_from_bufnr(bufnr)
-
-  if client:supports_method("textDocument/documentSymbol", bufnr) then
-    client:request("textDocument/documentSymbol", {
-      textDocument = { uri = uri },
-    }, function() end, bufnr)
-  end
-
-  if not client:supports_method("textDocument/definition", bufnr) then
-    return
-  end
-
-  for _, position in ipairs(collect_python_import_positions(bufnr)) do
-    client:request("textDocument/definition", {
-      textDocument = { uri = uri },
-      position = position,
-    }, function() end, bufnr)
-  end
-end
-
 -- nvim-tree 自动关闭
 --autocmd("BufEnter", {
 --	nested = true,
@@ -207,20 +129,47 @@ auto_cmd("BufNewFile", {
   callback = apply_new_c_file_template,
 })
 
--- 自动保存
-auto_cmd({ "InsertLeave", "TextChanged" }, {
+-- 自动保存: 只写普通文件 buffer (buftype == "").
+-- 不能用 :wall, 它会写入 claudecode 的 diff buffer (buftype=acwrite), 导致 diff 被自动接受.
+local autosave_timer = nil
+
+local function autosave()
+  autosave_timer = nil
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    local bo = vim.bo[buf]
+    if
+      vim.api.nvim_buf_is_loaded(buf)
+      and bo.modified
+      and bo.buftype == ""
+      and bo.modifiable
+      and not bo.readonly
+      and vim.api.nvim_buf_get_name(buf) ~= ""
+    then
+      vim.api.nvim_buf_call(buf, function()
+        vim.cmd("silent! update")
+      end)
+    end
+  end
+end
+
+-- 合并短时间内的连续 TextChanged, 避免每次按键都遍历所有 buffer 写盘
+auto_cmd({ "InsertLeave", "TextChanged", "FocusLost", "BufLeave" }, {
   group = myAutoGroup,
   pattern = { "*" },
-  command = "silent! wall",
+  callback = function()
+    if autosave_timer then
+      autosave_timer:stop()
+    end
+    autosave_timer = vim.defer_fn(autosave, 400)
+  end,
 })
 
--- 保存时自动格式化
-auto_cmd("BufWritePre", {
+auto_cmd("VimLeavePre", {
   group = myAutoGroup,
-  pattern = { "*.lua", "*.py", "*.go", "*.rs", "*.md" },
-  --	callback = vim.lsp.buf.formatting_sync,
-  command = "Format",
+  callback = autosave,
 })
+
+-- 保存时自动格式化由 conform 的 format_on_save 处理, 见 lua/plugins/coding/conform.lua
 
 auto_cmd("BufWritePre", {
   group = myAutoGroup,
@@ -291,30 +240,6 @@ auto_cmd("FileType", {
   callback = function(opts)
     isolate_current_window()
     apply_responsive_wrap(vim.fn.bufwinid(opts.buf))
-  end,
-})
-
-auto_cmd("LspAttach", {
-  group = myAutoGroup,
-  callback = function(opts)
-    local client = vim.lsp.get_client_by_id(opts.data.client_id)
-    if not client or client.name ~= "pyright" or vim.bo[opts.buf].filetype ~= "python" then
-      return
-    end
-
-    local warmup_key = "local_pyright_warmup_" .. client.id
-    if vim.b[opts.buf][warmup_key] then
-      return
-    end
-    vim.b[opts.buf][warmup_key] = true
-
-    vim.defer_fn(function()
-      warmup_pyright(client.id, opts.buf)
-    end, 100)
-
-    vim.defer_fn(function()
-      warmup_pyright(client.id, opts.buf)
-    end, 900)
   end,
 })
 
@@ -429,8 +354,9 @@ auto_cmd({ "FocusGained", "BufEnter" }, {
 vim.api.nvim_create_autocmd("FileType", {
   pattern = {
     "rust",
-    "javascript",
     "c",
+    "cpp",
+    "cmake",
     "lua",
     "vim",
     "go",
@@ -440,12 +366,25 @@ vim.api.nvim_create_autocmd("FileType", {
     "bash",
     "sql",
     "proto",
-    "css",
     "markdown",
     "json",
-    "python",
   },
   callback = function()
     vim.treesitter.start()
+  end,
+})
+
+-- clangd 默认打开 inlay hints (参数名 / 推导类型), 可用 <leader>ci 切换
+auto_cmd("LspAttach", {
+  group = myAutoGroup,
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if not client or client.name ~= "clangd" then
+      return
+    end
+    if vim.lsp.inlay_hint.is_enabled({ bufnr = args.buf }) then
+      return
+    end
+    vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
   end,
 })

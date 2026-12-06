@@ -4,30 +4,29 @@ local M = {
     lazy = false,
     build = ":TSUpdate",
     config = function()
-      -- put your config here
-      require("nvim-treesitter").install({
-        "rust",
-        "javascript",
-        "c",
-        "cpp",
-        "cmake",
-        "lua",
-        "vim",
-        "go",
-        "gomod",
-        "gosum",
-        "gowork",
-        "toml",
-        "vimdoc",
-        "yaml",
-        "bash",
-        "sql",
-        "proto",
-        "css",
-        "markdown",
-        "json",
-        "python",
-      })
+      -- 放到调度队列里执行, 避免 parser 检查阻塞启动
+      vim.schedule(function()
+        require("nvim-treesitter").install({
+          "rust",
+          "c",
+          "cpp",
+          "cmake",
+          "lua",
+          "vim",
+          "go",
+          "gomod",
+          "gosum",
+          "gowork",
+          "toml",
+          "vimdoc",
+          "yaml",
+          "bash",
+          "sql",
+          "proto",
+          "markdown",
+          "json",
+        })
+      end)
     end,
   },
   {

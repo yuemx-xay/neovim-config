@@ -4,7 +4,6 @@ return {
     event = "InsertEnter",
     opts = {}, -- this is equalent to setup({}) function
   },
-  { "windwp/nvim-ts-autotag", opts = {} },
   {
     "kylechui/nvim-surround",
     version = "*", -- Use for stability; omit to use `main` branch for the latest features
@@ -26,19 +25,9 @@ return {
     "brenoprata10/nvim-highlight-colors",
     config = function()
       local color_filetypes = {
-        css = true,
-        html = true,
-        javascript = true,
-        javascriptreact = true,
         json = true,
-        less = true,
         lua = true,
-        sass = true,
-        scss = true,
         toml = true,
-        typescript = true,
-        typescriptreact = true,
-        vue = true,
         yaml = true,
       }
 

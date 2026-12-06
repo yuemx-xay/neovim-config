@@ -1,7 +1,7 @@
 return {
   {
     "navarasu/onedark.nvim",
-    lazy = false,
+    lazy = true,
     priority = 1000,
     opts = {
       style = "darker",
@@ -21,7 +21,7 @@ return {
   },
   {
     "folke/tokyonight.nvim",
-    lazy = false,
+    lazy = true,
     priority = 1000,
     opts = {},
     config = function()
@@ -54,6 +54,7 @@ return {
   {
     "catppuccin/nvim",
     name = "catppuccin",
+    lazy = true,
     priority = 1000,
     config = function()
       require("catppuccin").setup({
@@ -107,17 +108,19 @@ return {
   },
   {
     "binhtran432k/dracula.nvim",
-    lazy = false,
+    lazy = true,
     priority = 1000,
     opts = {},
   },
   {
     "ellisonleao/gruvbox.nvim",
+    lazy = true,
+    priority = 1000,
   },
   {
     "neanias/everforest-nvim",
     version = false,
-    lazy = false,
+    lazy = true,
     priority = 1000, -- make sure to load this before all the other start plugins
     -- Optional; default configuration will be used if setup isn't called.
     config = function()
@@ -193,12 +196,12 @@ return {
   },
   {
     "scottmckendry/cyberdream.nvim",
-    lazy = false,
+    lazy = true,
     priority = 1000,
   },
   {
     "armannikoyan/rusty",
-    lazy = false,
+    lazy = true,
     priority = 1000,
     opts = {},
   },

@@ -24,7 +24,6 @@ Top-level compatibility files under `lua/plugins/*.lua` still exist, but they ar
 │   ├── config/               Core editor config / 基础编辑器配置
 │   ├── filetypes/            Per-filetype implementation, including Go/Rust / 文件类型具体实现，包含 Go/Rust
 │   ├── modules/              Reusable feature modules / 可复用功能模块
-│   │   ├── ai/               AI extension modules / AI 扩展模块
 │   │   └── goimpl/           Go interface implementation workflow / Go interface 实现流程
 │   ├── plugins/              Lazy.nvim plugin specs / 插件声明
 │   │   ├── ai/               AI coding plugins / AI 编程插件
@@ -33,14 +32,13 @@ Top-level compatibility files under `lua/plugins/*.lua` still exist, but they ar
 │   │   ├── lang/             Language integrations / 语言能力
 │   │   ├── tools/            DAP, CMake, Git tools / DAP、CMake、Git 工具
 │   │   ├── ui/               Theme, statusline, notifications / 主题、状态栏、通知
-│   │   └── *.lua             Legacy compatibility specs, inactive by default / 旧兼容插件声明，默认不加载
+│   │   └── core.lua          Core editing plugins / 基础编辑插件
 │   ├── icons.lua             Shared icon table / 图标表
 │   └── utils.lua             Shared utilities / 通用工具
 ├── plugin/                   Legacy root runtime directory, currently empty / 旧根运行时目录，当前为空
 ├── queries/                  Treesitter custom queries / Treesitter 自定义查询
 ├── snippets/                 LuaSnip snippets / 代码片段
 ├── wezterm/                  Terminal config helpers / 终端配置辅助文件
-├── markdown.css              Markdown preview CSS / Markdown 预览样式
 └── stylua.toml               Lua formatter config / Lua 格式化配置
 ```
 
@@ -50,7 +48,6 @@ Top-level compatibility files under `lua/plugins/*.lua` still exist, but they ar
 | --- | --- | --- |
 | `lua/config/` | 只放全局基础配置和启动逻辑 | Global editor config and startup only |
 | `lua/plugins/{ai,coding,editor,lang,tools,ui}/` | 当前实际加载的插件分层；新增插件优先放这里 | Active plugin spec layers; add new plugins here first |
-| `lua/plugins/*.lua` | 遗留兼容插件声明；默认不加载，除非加入 `lua/config/lazy.lua` | Legacy compatibility specs; inactive unless imported by `lua/config/lazy.lua` |
 | `lua/filetypes/` | 只放某种文件类型打开时才需要的局部配置 | Buffer-local filetype behavior only |
 | `lua/modules/` | 放可被多处复用的功能模块 | Reusable feature modules |
 | `ftplugin/` | 只做 `require("filetypes.<name>").setup()` 入口 | Thin Neovim runtime entrypoints |
@@ -63,10 +60,10 @@ Top-level compatibility files under `lua/plugins/*.lua` still exist, but they ar
 | Import | 中文职责 | English Responsibility |
 | --- | --- | --- |
 | `plugins.core` | 自动括号、surround、Trouble、颜色高亮、Diffview、WinShift 等基础插件 | Core editing plugins such as autopairs, surround, Trouble, color highlighting, Diffview, and WinShift |
-| `plugins.ai` | Avante、CodeCompanion 及其 AI 集成 | Avante, CodeCompanion, and AI integration |
+| `plugins.ai` | claudecode.nvim (Claude Code IDE 集成) | claudecode.nvim (Claude Code IDE integration) |
 | `plugins.coding` | blink.cmp、Conform、诊断、LuaSnip、Treesitter、Treesitter context | blink.cmp, Conform, diagnostics, LuaSnip, Treesitter, and Treesitter context |
 | `plugins.editor` | fzf-lua、Flash、Neo-tree、Oil、window-picker、tmux navigation、which-key、Aerial | fzf-lua, Flash, Neo-tree, Oil, window-picker, tmux navigation, which-key, and Aerial |
-| `plugins.lang` | Python、Go、Rust、Markdown、LaTeX、LSP、lazydev 等语言能力 | Python, Go, Rust, Markdown, LaTeX, LSP, lazydev, and other language integrations |
+| `plugins.lang` | Go、Rust、Markdown、LSP、lazydev 等语言能力 | Go, Rust, Markdown, LSP, lazydev, and other language integrations |
 | `plugins.tools` | DAP、CMake、Gitsigns | DAP, CMake, and Gitsigns |
 | `plugins.ui` | 主题、lualine、Noice、Snacks、indent guides | Themes, lualine, Noice, Snacks, and indent guides |
 

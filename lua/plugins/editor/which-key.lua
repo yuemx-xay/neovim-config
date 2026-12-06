@@ -29,7 +29,6 @@ local M = {
       { "<leader>f", group = "+find" },
       { "<leader>g", group = "+git" },
       { "<leader>m", group = "+markdown" },
-      { "<leader>p", group = "+python" },
       { "<leader>r", group = "+rust" },
       { "<leader>t", group = "+terminal" },
       { "<leader>u", group = "+ui" },

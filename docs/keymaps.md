@@ -22,7 +22,7 @@ Legacy top-level files such as `lua/plugins/fzf.lua` are not counted unless they
 
 | Prefix | 中文说明 | English |
 | --- | --- | --- |
-| `<leader>a` | Avante AI | Avante AI |
+| `<leader>a` | Claude Code | Claude Code |
 | `<leader>b` | 构建、运行、CMake | Build, run, CMake |
 | `<leader>c` | 代码动作、格式化、LSP | Code actions, formatting, LSP |
 | `<leader>d` | 调试 | Debugging |
@@ -31,7 +31,6 @@ Legacy top-level files such as `lua/plugins/fzf.lua` are not counted unless they
 | `<leader>g` | Git | Git |
 | `<leader>G` | Go | Go |
 | `<leader>m` | Markdown | Markdown |
-| `<leader>p` | Python | Python |
 | `<leader>r` | Rust / Cargo / crates.nvim | Rust / Cargo / crates.nvim |
 | `<leader>t` | 终端 | Terminal |
 | `<leader>u` | UI 和临时状态 | UI and temporary state |
@@ -125,32 +124,32 @@ Source / 来源: Neovim LSP defaults.
 | `<leader>cg` | Normal, Go buffer | 选择 Go interface 并生成实现 | Pick a Go interface and generate implementation |
 | `<leader>cH` | Normal, C/C++ buffer | 在源文件和头文件之间切换 | Switch between source and header |
 | `<leader>cS` | Normal, C/C++ buffer | 显示 clangd 符号信息 | Show clangd symbol info |
+| `<leader>cA` | Normal, C/C++ buffer | 查看当前函数的 clangd AST | Show clangd AST for current function |
+| `<leader>cT` | Normal, C/C++ buffer | 查看类型继承层级 | Show type hierarchy |
+| `<leader>cM` | Normal, C/C++ buffer | 查看 clangd 内存占用 | Show clangd memory usage |
+| `<leader>cI` | Normal, C/C++ buffer | 查看符号详细信息 | Show symbol info |
 
-Source / 来源: `lua/config/keymaps.lua`, `lua/plugins/coding/conform.lua`, `lua/plugins/editor/aerial.lua`, `lua/plugins/editor/which-key.lua`, `lua/plugins/lang/go-impl.lua`, `lua/filetypes/c_family.lua`.
+Source / 来源: `lua/config/keymaps.lua`, `lua/plugins/coding/conform.lua`, `lua/plugins/editor/aerial.lua`, `lua/plugins/editor/which-key.lua`, `lua/plugins/lang/go-impl.lua`, `lua/plugins/lang/clangd_extensions.lua`, `lua/filetypes/c_family.lua`.
 
-## AI / Avante
+## AI / Claude Code
+
+需要先安装并登录 `claude` CLI. 也可以在 tmux 其它 pane 里运行 `claude`, 再用 `/ide` 连接到 nvim.
+Requires the `claude` CLI. You can also run `claude` in another tmux pane and connect with `/ide`.
 
 | Key | Mode | 中文说明 | English |
 | --- | --- | --- | --- |
-| `<leader>aa` | Normal / Visual / Select | Avante ask | Avante ask |
-| `<leader>an` | Normal / Visual / Select | 新建 Avante ask | Create new Avante ask |
-| `<leader>ae` | Visual / Select | 编辑选区 | Edit selected range |
-| `<leader>az` | Normal / Visual / Select | 切换 Avante Zen Mode | Toggle Avante Zen Mode |
-| `<leader>at` | Normal | 打开/关闭 Avante 面板 | Toggle Avante panel |
-| `<leader>ar` | Normal | 刷新 Avante | Refresh Avante |
-| `<leader>af` | Normal | 聚焦 Avante | Focus Avante |
-| `<leader>aS` | Normal | 停止当前 Avante 请求 | Stop current Avante request |
-| `<leader>ad` | Normal | 切换 Avante debug | Toggle Avante debug |
-| `<leader>aC` | Normal | 切换 selection | Toggle selection |
-| `<leader>as` | Normal | 切换 suggestion | Toggle suggestion |
-| `<leader>aR` | Normal | 显示 repo map | Display repo map |
-| `<leader>a?` | Normal | 选择模型 | Select model |
-| `<leader>ah` | Normal | 选择历史 | Select history |
-| `<leader>aM` | Normal | 选择 ACP model | Select ACP model |
-| `<leader>am` | Normal | 选择 ACP mode | Select ACP mode |
-| `<leader>aB` | Normal | 添加所有已打开 buffer | Add all open buffers |
+| `<leader>ac` | Normal | 打开/关闭 Claude 终端 | Toggle Claude terminal |
+| `<leader>af` | Normal | 聚焦 Claude 终端 | Focus Claude terminal |
+| `<leader>ar` | Normal | 选择并恢复历史会话 | Resume a previous session |
+| `<leader>aC` | Normal | 继续上一次会话 | Continue last session |
+| `<leader>am` | Normal | 选择模型 | Select model |
+| `<leader>ab` | Normal | 把当前 buffer 加入上下文 | Add current buffer to context |
+| `<leader>as` | Visual | 发送选中内容给 Claude | Send selection to Claude |
+| `<leader>as` | Normal, Neo-tree/Oil | 把光标所在文件加入上下文 | Add file under cursor to context |
+| `<leader>aa` | Normal, diff | 接受 Claude 提出的修改 | Accept Claude diff |
+| `<leader>ad` | Normal, diff | 拒绝 Claude 提出的修改 | Deny Claude diff |
 
-Source / 来源: `lua/plugins/ai/avante.lua`, `avante.nvim` defaults.
+Source / 来源: `lua/plugins/ai/claudecode.lua`.
 
 ## Build And CMake / 构建与 CMake
 
@@ -287,21 +286,6 @@ Source / 来源: `lua/plugins/tools/dap.lua`.
 
 Source / 来源: `lua/filetypes/go.lua`, `lua/plugins/lang/go.lua`, `lua/plugins/lang/go-impl.lua`.
 
-## Python / Python
-
-| Key / Command | Mode | 中文说明 | English |
-| --- | --- | --- | --- |
-| `<leader>pr` | Normal, Python buffer | 运行当前 Python 文件 | Run current Python file |
-| `<leader>pf` | Normal, Python buffer | 对当前文件运行 pytest | Run pytest for current file |
-| `<leader>pt` | Normal, Python buffer | 调试最近的 Python 测试方法 | Debug nearest Python test method |
-| `<leader>pT` | Normal, Python buffer | 调试当前 Python 测试类 | Debug current Python test class |
-| `<leader>pv` | Normal, Python buffer | 选择 Python virtualenv | Select Python virtualenv |
-| `<leader>pc` | Normal, Python buffer | 使用缓存的 Python virtualenv | Reuse cached Python virtualenv |
-| `:PyRunFile` | Command, Python buffer | 运行当前 Python 文件 | Run current Python file |
-| `:PyTestFile` | Command, Python buffer | 对当前文件运行 pytest | Run pytest for current Python file |
-
-Source / 来源: `lua/filetypes/python.lua`, `lua/plugins/lang/python.lua`.
-
 ## Rust And Cargo / Rust 与 Cargo
 
 | Key / Command | Mode | 中文说明 | English |
@@ -352,11 +336,10 @@ Source / 来源: `lua/filetypes/rust.lua`, `lua/filetypes/toml.lua`, `lua/plugin
 
 | Key | Mode | 中文说明 | English |
 | --- | --- | --- | --- |
-| `j` | Normal, Markdown/TeX/CodeCompanion buffer | 当前窗口开启 wrap 时按视觉行向下移动，否则保持普通 `j` | Move down by visual line only when the current window has wrap enabled; otherwise normal `j` |
-| `k` | Normal, Markdown/TeX/CodeCompanion buffer | 当前窗口开启 wrap 时按视觉行向上移动，否则保持普通 `k` | Move up by visual line only when the current window has wrap enabled; otherwise normal `k` |
+| `j` | Normal, Markdown buffer | 当前窗口开启 wrap 时按视觉行向下移动，否则保持普通 `j` | Move down by visual line only when the current window has wrap enabled; otherwise normal `j` |
+| `k` | Normal, Markdown buffer | 当前窗口开启 wrap 时按视觉行向上移动，否则保持普通 `k` | Move up by visual line only when the current window has wrap enabled; otherwise normal `k` |
 | `<leader>mr` | Normal, Markdown buffer | 切换 Markdown 内联渲染 | Toggle inline Markdown rendering |
 | `<leader>mp` | Normal, Markdown buffer | render-markdown 预览 | render-markdown preview |
-| `<leader>mP` | Normal, Markdown buffer | 切换浏览器 Markdown 预览 | Toggle browser Markdown preview |
 | `[[` | Normal, Markdown buffer | 上一个 section | Previous section |
 | `]]` | Normal, Markdown buffer | 下一个 section | Next section |
 | `gO` | Normal, Markdown buffer | 当前 buffer outline | Current buffer outline |
@@ -406,22 +389,14 @@ Source / 来源: Neovim defaults, `kylechui/nvim-surround`.
 | `:RunLab` | 打开当前实验性 Go interface 实现流程 | Open the current experimental Go interface implementation flow |
 | `:WinNoBind` | 断开当前 tab 中普通窗口的滚动/光标联动 | Disable scroll/cursor binding for normal windows in the current tab |
 | `:WinBindStatus` | 查看当前 tab 各窗口的滚动/光标联动状态 | Show scroll/cursor binding status for windows in the current tab |
-| `:PythonLspInfo` | 查看当前 Python buffer 的 Pyright/Ruff 根目录、venv、extraPaths 和诊断模式 | Show Pyright/Ruff root, venv, extraPaths, and diagnostic mode for the current Python buffer |
 | `:UnescapeJSON` | 反转义当前行 JSON 字符串 | Unescape JSON string on current line |
 | `:QuoteJSON` | 将当前行转成 JSON 字符串 | Quote current line as JSON string |
-| `:MarkdownPreview` | 打开 Markdown 预览 | Open Markdown preview |
-| `:MarkdownPreviewToggle` | 切换 Markdown 预览 | Toggle Markdown preview |
-| `:MarkdownPreviewStop` | 停止 Markdown 预览 | Stop Markdown preview |
 | `:DiffviewOpen` | 打开 Diffview | Open Diffview |
 | `:DiffviewClose` | 关闭 Diffview | Close Diffview |
 | `:CMakeOpenCache` | 打开 CMakeCache.txt | Open CMakeCache.txt |
 | `:CMakeTargetSettings` | 打开当前 target 的 CMake 设置 | Open CMake settings for a target |
-| `:CodeCompanionActions` | 打开 CodeCompanion action palette | Open CodeCompanion action palette |
-| `:CodeCompanionChat` | 打开 CodeCompanion chat | Open CodeCompanion chat |
-| `:CodeCompanion` | 执行 CodeCompanion inline/chat 操作 | Run a CodeCompanion inline/chat action |
-| `:CodeCompanionCmd` | 执行 CodeCompanion 命令策略 | Run CodeCompanion command strategy |
 
-Source / 来源: `lua/config/commands.lua`, `lua/config/theme.lua`, `lua/plugins/coding/treesitter.lua`, `lua/plugins/lang/markdown.lua`, `lua/plugins/core.lua`, `lua/plugins/tools/cmake.lua`, `lua/plugins/ai/codecompanion.lua`.
+Source / 来源: `lua/config/commands.lua`, `lua/config/theme.lua`, `lua/plugins/coding/treesitter.lua`, `lua/plugins/lang/markdown.lua`, `lua/plugins/core.lua`, `lua/plugins/tools/cmake.lua`.
 
 ## Markdown Snippets / Markdown 代码片段
 
