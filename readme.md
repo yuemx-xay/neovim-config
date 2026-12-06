@@ -1,9 +1,10 @@
 # Neovim Config
 
-需要先安装 neovim, 建议安装最新的版本, 具体的安装方法可以参考: [neovim-github](https://github.com/neovim/neovim)
+需要先安装 neovim, 建议 0.11 及以上版本 (开发环境为 0.12), 具体的安装方法可以参考:
+[neovim-github](https://github.com/neovim/neovim)
 
-同时, 需要安装一些插件需要的程序, 本配置面向 C/C++、Rust、Go 开发, 如语言服务器: clangd, gopls, rust-analyzer 等等, 这些有些可以通过 Mason 插件进行安装.
-有些需要自己手动安装.
+同时, 需要安装一些插件需要的程序, 本配置面向 C/C++、Rust、Go 开发, 如语言服务器: clangd, gopls, rust-analyzer 等等,
+这些有些可以通过 Mason 插件进行安装. 有些需要自己手动安装.
 
 在安装好 nvim 以及对应的工具之后; 只需要 git clone 当前项目到 ~/.config/nvim 即可
 
@@ -18,6 +19,8 @@ cd nvim
 nvim init.lua
 ```
 
+`lazy-lock.json` 已纳入版本控制, 插件版本可复现. 需要升级插件时执行 `:Lazy update`, 再提交 lock 文件.
+
 ## structure
 
 ```text
@@ -27,7 +30,7 @@ lua/filetypes/           各文件类型的具体配置实现
 ftplugin/                Neovim 文件类型自动加载入口，只做 require 转发
 after/ftplugin/          文件类型后置入口，只做 require 转发
 lua/modules/             可复用功能模块，如 Go interface 实现流程
-lua/plugins/ai/          AI 编程插件
+lua/plugins/ai/          AI 编程插件 (Claude Code 集成)
 lua/plugins/coding/      补全、格式化、Treesitter、诊断显示
 lua/plugins/editor/      文件树、搜索、窗口、Git TODO 等编辑工作流
 lua/plugins/lang/        各语言专项能力
@@ -55,7 +58,48 @@ NVIM_COLOR=catppuccin nvim
 
 进入 nvim 后可以用 `:Theme gruvbox` 快速切换.
 
-主题插件默认按需加载, 只有当前主题会在启动时被 require.
+主题插件默认按需加载, 只有当前主题会在启动时被 require, 不会因为装了很多主题拖慢启动.
+
+## 编辑器约定
+
+- 默认缩进为 **4 个空格** (`tabstop=4`, `shiftwidth=4`, `expandtab`).
+- 例外: Go 源码 / `go.mod` 和 `Makefile` 使用制表符, 这是 `gofmt` 和 make 语法强制的.
+- 撤销历史持久化 (`undofile`), 存在 `stdpath("state")/undo`, 关闭文件后仍可以 `u` 回退.
+- 自动保存: 离开插入模式、失焦、切换 buffer 或窗口后约 400ms 写盘.
+  只写普通文件 buffer, 不会写入 Claude Code 的 diff 窗口和终端等特殊 buffer.
+- 保存自动格式化: 由 conform 负责, 覆盖 `c/cpp/lua/rust/go/json/yaml/toml/markdown/sh/sql/proto`.
+  手动格式化用 `<leader>cf`, 视觉模式下只格式化选区.
+
+## 格式化与缩进
+
+各语言的格式化器和缩进设置:
+
+| 类型 | 格式化器 | 缩进 |
+| --- | --- | --- |
+| C / C++ | clang-format | 4 空格 |
+| Rust | rustfmt | 4 空格 |
+| Go | goimports + gofumpt | 制表符 |
+| Lua | stylua | 4 空格 |
+| JSON | jq | 4 空格 |
+| YAML / Markdown | prettier | 4 空格 |
+| TOML | taplo | 4 空格 |
+| Shell | shfmt | 4 空格 (heredoc 内容保持原样) |
+| SQL | sql-formatter | 4 空格 |
+
+C/C++ 会优先使用项目里的 `.clang-format`, 没有时才使用内置的四空格风格.
+
+## AI / Claude Code
+
+AI 能力由 [claudecode.nvim](https://github.com/coder/claudecode.nvim) 提供, 它把 `claude` CLI 通过和
+VS Code 扩展相同的协议接进 nvim: 打开的文件和选中的代码会自动同步给 Claude, 修改以 diff 呈现, 由你决定接受或拒绝.
+
+需要先安装并登录 `claude` CLI. 也可以在 tmux 的其它窗格里运行 `claude`, 再用 `/ide` 连接 nvim.
+
+- `<leader>ac` 打开/关闭 Claude 终端.
+- `<leader>as` 视觉模式下发送选中代码; 在 neo-tree/oil 中把光标所在文件加入上下文.
+- `<leader>ab` 把当前 buffer 加入上下文.
+- `<leader>aa` / `<leader>ad` 接受 / 拒绝 Claude 提出的修改.
+- `<leader>ar` / `<leader>aC` 恢复历史会话 / 继续上一次会话.
 
 ## 其他行为 / 环境变量
 
@@ -68,7 +112,7 @@ NVIM_COLOR=catppuccin nvim
 `exrc` 默认关闭: 它会执行当前项目里的任意 Lua 代码, 打开不可信仓库时有风险. 需要按项目配置时,
 可以单次用 `NVIM_EXRC=1 nvim`, 或在 nvim 里 `:set exrc`.
 
-撤销历史是持久化的 (`undofile`), 存在 `stdpath("state")/undo`, 关闭文件后仍可以 `u` 回退.
+## Mason
 
 Mason 工具默认不在启动时自动安装, 避免 Ubuntu 缺少系统依赖或网络不通时反复提示
 `clang-format failed to install`.
@@ -124,6 +168,10 @@ CMake 语法补全和跳转由 `neocmakelsp` 提供, 支持跳转到自定义 `f
 - `<leader>bB` 选择 Debug / Release 等构建类型.
 - `<leader>bT` 选择 build target, `<leader>bL` 选择 launch target.
 
+使用 Ninja 前需要安装 ninja (`brew install ninja` 或 `sudo apt install ninja-build`).
+如果之前的 `build/` 目录是用 Makefiles 生成的, 需要先 `<leader>bc` (CMakeClean) 或删除 `build/`,
+否则会因为生成器不一致报错.
+
 ## golang
 
 Go 默认启用 `gopls` + `go.nvim` + `nvim-dap-go`:
@@ -165,7 +213,8 @@ Rust 默认启用 `rustaceanvim` + `rust-analyzer` + `crates.nvim`:
 
 ## tree-sitter
 
-如果 tree-sitter 没有找到, 需要使用 cargo 进行安装
+`nvim-treesitter` 使用官方 `main` 分支, 已安装的 parser 在启动后异步检查并补齐,
+需要 CLI 时可以用 cargo 安装:
 
 ```bash
 cargo install tree-sitter-cli
