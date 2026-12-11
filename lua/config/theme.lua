@@ -1,6 +1,6 @@
 local M = {}
 
-M.default = "onedark"
+M.default = "catppuccin"
 M.fallback = "tokyonight"
 
 M.available = {
@@ -29,12 +29,13 @@ local plugin_by_theme = {
 local function apply_highlight_overrides()
   vim.api.nvim_set_hl(0, "LeapBackdrop", { link = "Comment" })
 
-  vim.api.nvim_set_hl(0, "Visual", { bg = "#4B5263" })
-  vim.api.nvim_set_hl(0, "VisualNOS", { bg = "#4B5263" })
+  -- 与 iTerm2 (catppuccin-mocha) 保持一致: 选区 #585B70, 光标 #F5E0DC
+  vim.api.nvim_set_hl(0, "Visual", { bg = "#585B70" })
+  vim.api.nvim_set_hl(0, "VisualNOS", { bg = "#585B70" })
 
-  vim.api.nvim_set_hl(0, "Cursor", { fg = "#1E222A", bg = "#E5C07B", bold = true })
-  vim.api.nvim_set_hl(0, "lCursor", { fg = "#1E222A", bg = "#E5C07B", bold = true })
-  vim.api.nvim_set_hl(0, "MatchParen", { fg = "#1E222A", bg = "#E5C07B", bold = true })
+  vim.api.nvim_set_hl(0, "Cursor", { fg = "#1E1E2E", bg = "#F5E0DC", bold = true })
+  vim.api.nvim_set_hl(0, "lCursor", { fg = "#1E1E2E", bg = "#F5E0DC", bold = true })
+  vim.api.nvim_set_hl(0, "MatchParen", { fg = "#1E1E2E", bg = "#F5E0DC", bold = true })
 end
 
 function M.current()

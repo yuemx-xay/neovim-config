@@ -263,8 +263,7 @@ local M = {
     vim.list_extend(ensure_installed, mason_extra_tools)
     require("mason-tool-installer").setup({
       ensure_installed = ensure_installed,
-      -- 默认不在启动时自动安装; 需要时 NVIM_MASON_AUTO_INSTALL=1 nvim
-      run_on_start = os.getenv("NVIM_MASON_AUTO_INSTALL") == "1",
+      run_on_start = true, -- 启动时自动补齐缺失的 LSP / 工具
     })
     --require("mason-lspconfig").setup({
     --  --automatic_enable = {
