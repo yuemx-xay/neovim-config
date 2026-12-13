@@ -35,7 +35,9 @@ local function apply_highlight_overrides()
 
   vim.api.nvim_set_hl(0, "Cursor", { fg = "#1E1E2E", bg = "#F5E0DC", bold = true })
   vim.api.nvim_set_hl(0, "lCursor", { fg = "#1E1E2E", bg = "#F5E0DC", bold = true })
-  vim.api.nvim_set_hl(0, "MatchParen", { fg = "#1E1E2E", bg = "#F5E0DC", bold = true })
+  -- 配对括号必须和光标在视觉上区分开: 光标是实心块 (#F5E0DC),
+  -- 配对括号只用 peach 前景 + surface1 背景 + 下划线, 避免两边看起来都像光标
+  vim.api.nvim_set_hl(0, "MatchParen", { fg = "#FAB387", bg = "#45475A", bold = true, underline = true })
 end
 
 function M.current()
