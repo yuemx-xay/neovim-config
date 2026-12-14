@@ -9,7 +9,7 @@
 
 vim.g.mapleader = " "
 
-vim.o.mouse = ""
+vim.o.mouse = "nvi"
 
 -- 搜索忽略大小写
 vim.opt.ignorecase = true
