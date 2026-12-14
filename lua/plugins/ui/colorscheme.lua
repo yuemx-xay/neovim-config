@@ -195,6 +195,24 @@ return {
     end,
   },
   {
+    "rebelot/kanagawa.nvim",
+    lazy = true,
+    priority = 1000,
+    opts = {
+      theme = "wave", -- wave / dragon / lotus
+      background = { dark = "wave", light = "lotus" },
+      commentStyle = { italic = true },
+      keywordStyle = { italic = false, bold = false },
+      statementStyle = { bold = false },
+      colors = {
+        theme = {
+          -- 行号/符号栏不单独铺底色, 和正文融为一体
+          all = { ui = { bg_gutter = "none" } },
+        },
+      },
+    },
+  },
+  {
     "scottmckendry/cyberdream.nvim",
     lazy = true,
     priority = 1000,
